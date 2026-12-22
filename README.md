@@ -115,13 +115,21 @@ step "build"     build   "bun run build"
 Commands run through `bash -c` from the repository root. See
 [`ci-local.conf.example`](ci-local.conf.example) for Node, Python and Go.
 
+`--changed` skips the run when every changed path matches the extended regex
+`CI_DOCS_PATTERN` (default `\.md$`). Set it in `ci-local.conf` to mirror your
+workflow's `paths-ignore`, for example:
+
+```sh
+CI_DOCS_PATTERN='^(docs/.*|.*\.md|\.env\.example)$'
+```
+
 ## Commands
 
 | command | does |
 | --- | --- |
 | `./scripts/local-ci.sh` | every step |
 | `./scripts/local-ci.sh --fast` | steps that are not `install`/`build` |
-| `./scripts/local-ci.sh --changed` | exit 0 when every change is markdown |
+| `./scripts/local-ci.sh --changed` | exit 0 when every change matches `CI_DOCS_PATTERN` (markdown by default) |
 | `./scripts/local-ci.sh --status` | run every step, then post the `ci/local` status for `HEAD` |
 | `./scripts/local-ci.sh --status --sha <sha>` | same, for `<sha>` (any rev, e.g. `origin/main`) when its tree matches `HEAD` |
 | `./scripts/local-ci.sh --auto` | exit 0 when GitHub Actions is still running this repo |

@@ -21,7 +21,8 @@
 #   ./scripts/local-ci.sh --fast         # skip `install` and `build` steps
 #   ./scripts/local-ci.sh --no-build     # skip `build` steps
 #   ./scripts/local-ci.sh --no-install   # skip `install` steps
-#   ./scripts/local-ci.sh --changed      # exit 0 when every change is markdown
+#   ./scripts/local-ci.sh --changed      # exit 0 when every change matches
+#                                        # CI_DOCS_PATTERN (markdown by default)
 #   ./scripts/local-ci.sh --status       # run every step, then attest HEAD
 #   ./scripts/local-ci.sh --status --sha <sha>
 #                                        # …for <sha>, when its tree matches HEAD
@@ -276,12 +277,14 @@ if [ "$AUTO" = 1 ]; then
   note "$MODE_BLURB_LOCAL"
 fi
 
-# -------------------------------------------------------------- markdown only
+# ------------------------------------------------------------------ docs only
 #
 # A docs push cannot break a typecheck, a test or a build, and every workflow
-# worth copying already ignores it. Keep the local run just as cheap.
+# worth copying already ignores it. Keep the local run just as cheap. The
+# pattern is configurable (ci-local.conf can set CI_DOCS_PATTERN) so a repo can
+# mirror whatever its workflow's paths-ignore actually lists.
 docs_only_change() {
-  local base upstream changed
+  local base upstream changed pattern
   upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null) || upstream=""
   if [ -z "$upstream" ]; then
     upstream=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null) || upstream=""
@@ -297,7 +300,8 @@ docs_only_change() {
     } | sed '/^$/d' | sort -u
   )
   [ -n "$changed" ] || return 1
-  ! printf '%s\n' "$changed" | grep -qvE '\.md$'
+  pattern=${CI_DOCS_PATTERN:-'\.md$'}
+  ! printf '%s\n' "$changed" | grep -qvE "$pattern"
 }
 
 if [ "$DOCS_ONLY" = 1 ] && docs_only_change; then

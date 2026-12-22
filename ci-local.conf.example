@@ -13,6 +13,10 @@
 # Commands run through `bash -c` from the repository root, one at a time, and
 # stop at the first failure — the same discipline as a CI job. Mirror your
 # workflow's steps here instead of inventing new ones.
+#
+# `--changed` skips the run when every changed path matches CI_DOCS_PATTERN
+# (extended regex). Default: `\.md$`. Mirror your workflow's paths-ignore:
+# CI_DOCS_PATTERN='^(docs/.*|.*\.md|\.env\.example)$'
 
 # ── Node, with npm (replace these four lines with your own)
 step "install"   install "npm ci"

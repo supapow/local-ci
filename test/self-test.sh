@@ -89,6 +89,20 @@ git commit -qam "docs only"
 check "--changed exits 0 for markdown" 0 "$(run --changed)"
 check "--changed skipped the steps" 0 "$(steps_run)"
 
+# 5b. CI_DOCS_PATTERN mirrors a workflow's paths-ignore
+cat > ci-local.conf <<'CONF'
+CI_DOCS_PATTERN='^(docs/.*|.*\.md|\.env\.example)$'
+step "check" check "echo checking"
+CONF
+git commit -qam "custom docs pattern"
+git push -q origin HEAD:main && git fetch -q origin
+mkdir -p docs
+printf 'image\n' > docs/screenshot.png
+printf 'env\n' > .env.example
+check "--changed exits 0 for configured docs paths" 0 "$(run --changed)"
+check "--changed skipped steps for configured docs paths" 0 "$(steps_run)"
+rm -rf docs .env.example
+
 # 6. a code change is not free
 printf 'y\n' >> thing.txt
 git commit -qam "code"
